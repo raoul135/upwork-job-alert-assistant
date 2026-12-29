@@ -2,6 +2,8 @@
 
 # Upwork Job Alert Assistant
 
+**[Advanced demo · Would you send the proposal?](https://raoul.pages.dev/upwork-automater#advanced)** · [Recorded measurements](measurement.json)
+
 **[Would you apply at 86/100?](https://raoul.pages.dev/upwork-automater#experiment)** · [Run locally with PowerShell](#run-locally-with-powershell)
 
 A retailer offered **$1,800** to reconcile orders and inventory. The assistant recommended applying. I kept the job under review until I could check two redacted exports for a shared item code. A product name alone could match two different lamps.
@@ -9,6 +11,22 @@ A retailer offered **$1,800** to reconcile orders and inventory. The assistant r
 ![The review dashboard shows an 86 decision score, 84 for the opportunity and 88 for fit. The job is still in Reviewing.](assets/review.png)
 
 *Fictional alert in the running dashboard. The original interface uses the project’s earlier name.*
+
+## Field test
+
+One CRM alert produced 48 search results across six queries, 10 proposal evidence entries and 11 flagged claims. The report still required a person to review the draft.
+
+I separated the evidence check from the job score. A project can be a reasonable fit while a sentence in the proposal still lacks support.
+
+The [published evaluator](tests/test_model_evaluation_v2.py) checks for recognised citation IDs and explicitly forbidden claims. The exercise tests both using an invented CRM brief. An accepted ID alone cannot establish that a sentence is true.
+
+Run the focused checks from the repository root with Python 3.12.
+
+```sh
+python -m unittest discover -s tests -p test_advanced_case.py -v
+```
+
+[Read the checks](tests/test_advanced_case.py) · [Scope and limitations](measurement.json)
 
 ## Why keep two scores?
 

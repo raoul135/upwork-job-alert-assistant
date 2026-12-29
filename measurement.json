@@ -1,0 +1,28 @@
+{
+  "scope": "Two saved n8n outputs for a single CRM job, joined by job identifier. The email, identifiers, passages and proposal are private.",
+  "evidence_stage": {
+    "model": "qwen/qwen3-30b-a3b-2507",
+    "Qdrant_hybrid_results_per_query": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "summary": {
+      "categories_processed": 6,
+      "total_candidates_evaluated": 48,
+      "selected_proposal_evidence_count": 10,
+      "blocked_claim_count": 11
+    }
+  },
+  "report_stage": {
+    "opportunity_score": 41,
+    "personal_fit_score": 50,
+    "decision_score": 45,
+    "final_recommendation": "cautious_apply",
+    "manual_review_before_sending": true
+  },
+  "limits": "Search hits can overlap. Evidence entries and flagged claims count different things. No client outcome is measured."
+}
