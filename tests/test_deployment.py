@@ -196,6 +196,9 @@ class DeploymentScriptTests(unittest.TestCase):
             "-Command", invocation,
         ]
         env = os.environ.copy()
+        # Windows PowerShell must discover its own modules even when the parent
+        # is PowerShell 7. Otherwise Get-FileHash can disappear in the child.
+        env.pop("PSMODULEPATH", None)
         if include_key:
             env["PROJECT_E_N8N_API_KEY"] = API_KEY
         else:

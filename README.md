@@ -1,112 +1,52 @@
-<div align="center">
-  <img src="assets/branding/project-e-hero.svg" alt="Project-E opportunity intelligence" width="100%">
-  <p><strong>From a new opportunity to an evidence-grounded, independently audited proposal — with the final action still in human hands.</strong></p>
-  <p><a href="docs/PRODUCT_TOUR.md">Explore the interface</a> · <a href="docs/ARCHITECTURE.md">Read the architecture</a> · <a href="docs/CASE_STUDY.md">Follow one opportunity</a> · <a href="tools/run_dashboard_demo.ps1">Run the fictional demo</a></p>
-</div>
+![Blue glass and steel links representing the alert, evidence and decision](assets/cover.jpg)
 
-<p align="center"><img src="https://img.shields.io/badge/10%20stage%20pipeline-38bdf8?style=for-the-badge&labelColor=111c2d" alt="10 stage pipeline"> <img src="https://img.shields.io/badge/human%20review-required-34d399?style=for-the-badge&labelColor=111c2d" alt="Human review required"></p>
+# Upwork Job Alert Assistant
 
-## The product
+**[Would you apply at 86/100?](https://raoul.pages.dev/upwork-automater#experiment)** · [Run locally with PowerShell](#run-locally-with-powershell)
 
-Project-E is a personal AI opportunity-intelligence platform. It turns an incoming Upwork opportunity into a structured decision: what the client needs, whether the work is attractive, which parts fit the operator's evidence, what can safely be claimed, and what a human should review before taking action.
+A retailer offered **$1,800** to reconcile orders and inventory. The assistant recommended applying. I kept the job under review until I could check two redacted exports for a shared item code. A product name alone could match two different lamps.
 
-This is deliberately more than a proposal generator. The system combines n8n orchestration, Python services, PostgreSQL state, Qdrant hybrid retrieval, local Qwen inference, an OpenAI fallback, deterministic scoring, independent auditing, and a Streamlit control center. The person still opens Upwork and decides whether to apply.
+![The review dashboard shows an 86 decision score, 84 for the opportunity and 88 for fit. The job is still in Reviewing.](assets/review.png)
 
-<img src="assets/diagrams/project-e-pipeline.svg" alt="Project-E pipeline from opportunity intake through human review" width="100%">
+*Fictional alert in the running dashboard. The original interface uses the project’s earlier name.*
 
-## What happens to one opportunity?
+## Why keep two scores?
 
-| 01 · Intake | 02 · Understand | 03 · Evaluate | 04 · Ground | 05 · Decide |
-| --- | --- | --- | --- | --- |
-| A notification becomes a normalized job record. | Requirements, budget, client signals and deliverables become structured intelligence. | Deterministic opportunity and personal-fit scores make the recommendation inspectable. | Hybrid retrieval finds relevant professional evidence and bounds what may be claimed. | Strategy, writer, auditor and validators prepare a decision-ready report. |
+**Opportunity · 84** measures the brief, budget and client signals. **Personal fit · 88** asks whether I can show relevant work. I can demonstrate reconciliation checks and still need to see the client’s files. The combined score ranks the queue. It gives no probability of winning.
 
-<img src="assets/diagrams/one-job-journey.svg" alt="A sanitized opportunity moving through Project-E" width="100%">
+[Inspect the report](examples/fictional-report.json) · [Check the evidence validator](tests/test_model_evaluation_v2.py#L42-L48) · [Follow a decision through history and reset](tests/test_dashboard_demo.py#L40-L55)
 
-## A review surface built for decisions
+## How the workflow runs
 
-The dashboard is a control center, not a chatbot transcript. It exposes workspaces, scores, warnings, evidence, proposal, audit, report and history needed to make a deliberate call.
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/flow-phone.png">
+  <img src="assets/flow.png" alt="An email becomes a PostgreSQL record. Two scores and Qdrant evidence inform a draft and audit before human review.">
+</picture>
 
-<table><tr><td width="50%"><img src="assets/screenshots/01-main-opportunity-dashboard.png" alt="Opportunity dashboard" width="100%"><br><sub><strong>Opportunity inbox</strong> · scores, recommendations, warnings and review entry point.</sub></td><td width="50%"><img src="assets/screenshots/02-evidence-view.png" alt="Evidence view" width="100%"><br><sub><strong>Evidence view</strong> · source-backed material beside the decision it informs.</sub></td></tr><tr><td><img src="assets/screenshots/03-proposal-and-audit.png" alt="Proposal and audit view" width="100%"><br><sub><strong>Proposal and audit</strong> · generated copy and independent checks.</sub></td><td><img src="assets/screenshots/04-full-intelligence-report.png" alt="Full intelligence report" width="100%"><br><sub><strong>Intelligence report</strong> · the complete structured record.</sub></td></tr></table>
+The full workflow uses local Qwen first. A configured OpenAI fallback can receive request content on technical failures. Both paths use the same validation rules. [See the routing](assets/diagrams/model-fallback.svg) and [privacy boundaries](docs/SECURITY_AND_PRIVACY.md). A human decides whether to apply. The dashboard never submits a proposal.
 
-The important actions are explicit:
+**A title containing `$750` once broke a save.** n8n read the amount as a SQL parameter. Splitting the dollar sign from the digits with `CHR(36)` preserved the title. [Reproduce the transformation in the lab](https://raoul.pages.dev/lab) or [read the regression notes](docs/RELIABILITY.md). The production SQL generator is outside this showcase.
 
-- **Review job** opens the structured review workspace.
-- **APPROVE** records readiness for application action; it does not submit to Upwork.
-- **KEEP REVIEWING** preserves the opportunity in Reviewing.
-- **SKIP** records a deliberate decision not to pursue it.
-- **Open Upwork Job** navigates outward; the external application remains human.
-- **Report Archive** keeps saved report versions available.
+## Run locally with PowerShell
 
-The complete click-by-click guide is in [PRODUCT_TOUR.md](docs/PRODUCT_TOUR.md).
-
-## Why the architecture is split into stages
-
-Project-E uses AI where interpretation helps, deterministic code where rules must remain rules, retrieval where claims need evidence, and a second model path where generated content needs independent scrutiny.
-
-<img src="assets/diagrams/architecture-layers.svg" alt="Project-E architecture layers" width="100%">
-
-The production graph is represented publicly through sanitized workflow examples and a credential-free fictional demo. See [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [ENGINEERING.md](docs/ENGINEERING.md).
-
-## Evidence and truth boundaries
-
-Project-E combines dense BGE-M3 embeddings, sparse/BM25-style signals, reciprocal-rank fusion and metadata-aware selection. Evidence is carried into strategy and proposal generation with explicit boundaries.
-
-<img src="assets/diagrams/evidence-safety.svg" alt="Evidence grounding and safety propagation" width="100%">
-
-Unsupported high-risk positioning such as “expert”, “senior”, “production” or “real-time” is not silently softened downstream. An unresolved critical warning remains visible to the writer and final validator. Read [SAFETY_AND_EVIDENCE.md](docs/SAFETY_AND_EVIDENCE.md).
-
-## Local first, controlled fallback
-
-The primary inference path is local Qwen through the configured model gateway. A narrowly defined OpenAI technical fallback exists for model/runtime failures. Both paths consume the same structured contracts, safety requirements and deterministic post-validation.
-
-<img src="assets/diagrams/model-fallback.svg" alt="Local Qwen with controlled OpenAI fallback" width="100%">
-
-## Engineering that survives failure
-
-Project-E has been refined through real operational failures: local context limits, auditor output ceilings, unsupported positioning that could outlive an upstream warning, escaped HTML comparison, and PostgreSQL dollar amounts that n8n could misread as positional parameters. Each incident became a regression contract or deployment guardrail. [RELIABILITY.md](docs/RELIABILITY.md) tells those stories as observed failure → root cause → fix → protection.
-
-## Run the privacy-safe demo
-
-From a clean clone on Windows:
+From the repository root on Windows with Python 3.12, run the [launcher](tools/run_dashboard_demo.ps1). First use downloads dependencies. Choose **Review job → Human decision controls → Keep reviewing**, then reopen the job to inspect its history.
 
 ```powershell
-git clone https://github.com/raoul135/project-e-showcase.git
-cd project-e-showcase
 .\tools\run_dashboard_demo.ps1
 ```
 
-On the first run the launcher finds Python 3, creates the repository-local
-`.venv`, upgrades pip, installs `dashboard/requirements.txt`, and starts the
-demo. It records a requirements hash in `.venv`, so later runs launch directly
-unless the requirements change. The public demo is isolated, fictional and
-self-contained: it does not need PostgreSQL, Qdrant, n8n, Upwork, Gmail, model
-credentials, OpenAI credentials or network access.
+The [demo backend](dashboard/demo_backend.py) uses fictional files and session state. It needs no account, database, API keys or model. The [representative workflows](workflows/README.md) illustrate selected stages of the larger system.
 
-If PowerShell blocks local scripts, use the process-scoped workaround below;
-it does not change the machine execution policy:
+### Test the public code
+
+Use Windows PowerShell, Python 3.12 and Node.js. In a fresh checkout, run the following commands.
 
 ```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\tools\run_dashboard_demo.ps1
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r dashboard/requirements.txt -r services/job-reader/requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The repository also contains a credential-free [fictional n8n flow](workflows/demo/fictional-end-to-end-demo.json), representative workflow contracts, ordered PostgreSQL migrations, mock job-reader service and sanitized reports.
+The seven test files contain 37 tests. The schema rebuild runs only with `BE03_DATABASE_DSN` pointing at an **empty disposable PostgreSQL database** with the `n8n` role and a password. [Database setup](docs/DATABASE_SETUP.md) · [Integration test](tests/test_database_rebuild.py). Model quality requires [separate evaluation](workflows/evaluation/README.md).
 
-## Explore the showcase
-
-| Start here | Go deeper |
-| --- | --- |
-| [Product tour](docs/PRODUCT_TOUR.md) · every important screen and action | [Architecture](docs/ARCHITECTURE.md) · stage boundaries and system reasoning |
-| [Case study](docs/CASE_STUDY.md) · one opportunity from intake to decision | [Engineering](docs/ENGINEERING.md) · contracts, idempotency and deployment |
-| [Reliability](docs/RELIABILITY.md) · failure hardening with regression protection | [RAG and data](docs/RAG_AND_DATA.md) · Qdrant, PostgreSQL and evidence flow |
-| [Safety and evidence](docs/SAFETY_AND_EVIDENCE.md) · claim boundaries and human review | [Security and privacy](docs/SECURITY_AND_PRIVACY.md) · what is intentionally excluded |
-
-## Honest scope
-
-Project-E is an early-production personal system and engineering portfolio project. It is not an enterprise SaaS product, an automatic Upwork application bot, or a claim of commercial scale. Public examples use fictional or sanitized data. The private browser automation and live credentials are intentionally excluded.
-
-I designed and built this system to make AI-assisted opportunity evaluation more inspectable, evidence-grounded and controllable.
-
----
-
-All rights reserved. See [NOTICE.md](NOTICE.md).
+[Product tour](docs/PRODUCT_TOUR.md) · [Architecture](docs/ARCHITECTURE.md) · [Evidence checks](docs/SAFETY_AND_EVIDENCE.md) · [Limitations](docs/LIMITATIONS.md) · [Notice](NOTICE.md)
